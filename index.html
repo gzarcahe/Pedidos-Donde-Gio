@@ -1,1113 +1,455 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Donde Gio • POS Completo</title>
-  <style>
-    :root {
-      --bg: #0f0f11;
-      --card: #1a1a1e;
-      --card-2: #25252b;
-      --gold: #f5b921;
-      --gold-dark: #d4960a;
-      --red: #d93829;
-      --green: #28a745;
-      --blue: #2b7de9;
-      --text: #f5f5f7;
-      --muted: #9c9ca4;
-      --border: #323238;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
-
-    header {
-      background: #151518;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .brand h1 { color: var(--gold); font-size: 1.2rem; letter-spacing: 0.5px; }
-    .brand p { color: var(--muted); font-size: 0.72rem; margin-top: 2px; }
-    .sync-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 4px; }
-    .header-btns { display: flex; gap: 6px; }
-    .btn-top {
-      background: var(--red); color: #fff; border: none; border-radius: 18px;
-      padding: 7px 12px; font-weight: 700; font-size: 0.8rem; cursor: pointer;
-    }
-    .btn-top.gold { background: var(--gold); color: #111; }
-
-    nav.tabs {
-      display: grid; grid-template-columns: repeat(6, 1fr);
-      background: #151518; border-bottom: 1px solid var(--border);
-      position: sticky; top: 56px; z-index: 99;
-    }
-    nav.tabs button {
-      background: none; border: none; color: var(--muted);
-      padding: 10px 2px; font-size: 0.72rem; font-weight: 700;
-      border-bottom: 3px solid transparent; cursor: pointer;
-    }
-    nav.tabs button.active { color: var(--gold); border-bottom-color: var(--gold); }
-
-    main { padding: 12px; max-width: 720px; margin: 0 auto; }
-    .section { display: none; }
-    .section.active { display: block; }
-
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-bottom: 12px;
-    }
-    .card-title {
-      color: var(--gold); font-size: 0.88rem; font-weight: 800;
-      text-transform: uppercase; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-
-    input, select, textarea {
-      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; width: 100%;
-    }
-    .btn {
-      background: var(--gold); color: #111; border: none; border-radius: 8px;
-      padding: 10px 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
-      text-align: center;
-    }
-    .btn-sm { padding: 6px 10px; font-size: 0.76rem; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    .btn-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
-
-    .cat-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
-    .cat-pill {
-      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 16px; font-size: 0.78rem; white-space: nowrap; cursor: pointer;
-    }
-    .cat-pill.active { background: var(--gold); color: #111; font-weight: 700; border-color: var(--gold); }
-
-    .menu-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px;
-    }
-    .menu-item:last-child { border-bottom: none; }
-    .menu-info { flex: 1; }
-    .menu-info h4 { font-size: 0.92rem; margin-bottom: 2px; }
-    .menu-info small { display: block; color: var(--muted); font-size: 0.74rem; margin-bottom: 2px; }
-    .menu-info span { color: var(--gold); font-weight: 700; font-size: 0.88rem; }
-    .menu-actions { display: flex; align-items: center; gap: 6px; }
-    .qty-btn {
-      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--card-2); color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer;
-    }
-    .qty-btn.add { background: var(--gold); color: #111; border-color: var(--gold); }
-
-    /* Mesas */
-    .mesas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .mesa-box {
-      background: var(--card-2); border: 2px solid var(--border); border-radius: 10px;
-      padding: 12px 6px; text-align: center; cursor: pointer;
-    }
-    .mesa-box.ocupada { border-color: var(--red); background: rgba(217, 56, 41, 0.15); }
-    .mesa-box.seleccionada { border-color: var(--gold); background: rgba(245, 185, 33, 0.18); }
-    .mesa-box h4 { font-size: 0.92rem; margin-bottom: 3px; }
-    .mesa-box .estado { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
-    .mesa-box .total-mesa { font-size: 0.84rem; color: var(--gold); font-weight: 700; margin-top: 3px; }
-
-    /* Ventas KPIs */
-    .kpi-main {
-      border: 1px solid var(--gold); border-radius: 10px; padding: 14px;
-      background: rgba(245, 185, 33, 0.08); margin-bottom: 10px;
-    }
-    .kpi-main .big { font-size: 1.85rem; font-weight: 800; color: var(--gold); margin: 4px 0; }
-    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .kpi-box { background: var(--card-2); padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
-    .kpi-box .val { font-size: 1.2rem; font-weight: 800; margin: 4px 0; color: #fff; }
-
-    /* Ticket / Cocina */
-    .ticket-paper {
-      background: #ffffff; color: #111111; padding: 16px; border-radius: 8px;
-      font-family: "Courier New", Courier, monospace; font-size: 0.85rem;
-      line-height: 1.35; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-    }
-    .ticket-center { text-align: center; }
-    .ticket-hr { border: none; border-top: 1px dashed #333; margin: 8px 0; }
-    .ticket-row { display: flex; justify-content: space-between; margin: 4px 0; gap: 8px; }
-    .ticket-note { font-size: 0.78rem; color: #333; padding-left: 12px; font-style: italic; }
-
-    /* Cocina Live Board */
-    .kitchen-card {
-      background: var(--card-2); border-left: 4px solid var(--gold);
-      border-radius: 8px; padding: 12px; margin-bottom: 10px;
-    }
-    .kitchen-card.domi { border-left-color: var(--red); }
-
-    .badge { padding: 2px 7px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; }
-    .badge-ok { background: rgba(40, 167, 69, 0.25); color: #5cd678; }
-    .badge-low { background: rgba(217, 56, 41, 0.25); color: #ff7b6e; }
-
-    .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
-      z-index: 200; align-items: center; justify-content: center; padding: 14px;
-    }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
-    }
-    .form-group { margin-bottom: 10px; }
-    .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-
-    @media print {
-      body * { visibility: hidden; }
-      #printArea, #printArea * { visibility: visible; }
-      #printArea { position: fixed; left: 0; top: 0; width: 100%; box-shadow: none; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Donde Gio - Pedidos e Inventario</title>
+<style>
+  :root {
+    --bg: #111111;
+    --card: #1e1e1e;
+    --gold: #f5b800;
+    --red: #e53935;
+    --green: #2e7d32;
+    --text: #ffffff;
+    --muted: #aaaaaa;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+  header { background: #000; border-bottom: 2px solid var(--gold); padding: 14px; text-align: center; position: sticky; top: 0; z-index: 100; }
+  header h1 { margin: 0; color: var(--gold); font-size: 20px; letter-spacing: 1px; }
+  nav { display: flex; background: #181818; border-bottom: 1px solid #333; overflow-x: auto; position: sticky; top: 53px; z-index: 99; }
+  nav button { flex: 1; padding: 12px 8px; background: none; border: none; color: var(--muted); font-weight: 600; font-size: 13px; white-space: nowrap; cursor: pointer; border-bottom: 3px solid transparent; }
+  nav button.active { color: var(--gold); border-bottom-color: var(--gold); background: #222; }
+  .tab { display: none; padding: 14px; }
+  .tab.active { display: block; }
+  .cat-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; }
+  .cat-btn { background: var(--card); color: var(--text); border: 1px solid #333; padding: 8px 14px; border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+  .cat-btn.active { background: var(--gold); color: #000; font-weight: bold; border-color: var(--gold); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .item-card { background: var(--card); border: 1px solid #2c2c2c; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .item-card h3 { margin: 0 0 6px; font-size: 14px; color: #fff; }
+  .item-card .price { color: var(--gold); font-weight: bold; font-size: 15px; margin-bottom: 8px; }
+  .btn { background: var(--gold); color: #000; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 14px; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-dark { background: #333; color: #fff; }
+  .box { background: var(--card); border-radius: 10px; padding: 14px; margin-bottom: 14px; border: 1px solid #2c2c2c; }
+  input, select, textarea { width: 100%; padding: 10px; margin: 6px 0 12px; border-radius: 8px; border: 1px solid #444; background: #121212; color: #fff; font-size: 14px; }
+  label { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #2a2a2a; }
+  .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+  .badge-local { background: #1976d2; color: #fff; }
+  .badge-domi { background: #e65100; color: #fff; }
+  @media print {
+    body * { visibility: hidden; }
+    #print-area, #print-area * { visibility: visible; }
+    #print-area { position: absolute; left: 0; top: 0; width: 58mm; color: #000; background: #fff; font-family: monospace; font-size: 12px; padding: 4px; }
+  }
+</style>
 </head>
 <body>
 
 <header>
-  <div class="brand">
-    <h1>DONDE GIO</h1>
-    <p><span class="sync-dot" id="syncDot"></span>Comidas Rápidas • Nube Activa</p>
-  </div>
-  <div class="header-btns">
-    <button class="btn-top gold" onclick="switchTab('ticket')">🖨️ Ticket</button>
-    <button class="btn-top" onclick="switchTab('pedido')">Pedido (<span id="comandaCount">0</span>)</button>
-  </div>
+  <h1>🍔 DONDE GIO • POS &amp; INVENTARIO</h1>
 </header>
 
-<nav class="tabs">
-  <button class="active" data-tab="menu" onclick="switchTab('menu')">1. Menú</button>
-  <button data-tab="mesas" onclick="switchTab('mesas')">2. Mesas</button>
-  <button data-tab="pedido" onclick="switchTab('pedido')">3. Pedido</button>
-  <button data-tab="ticket" onclick="switchTab('ticket')">4. Cocina</button>
-  <button data-tab="ventas" onclick="switchTab('ventas')">5. Ventas</button>
-  <button data-tab="inventario" onclick="switchTab('inventario')">6. Stock</button>
+<nav>
+  <button class="active" onclick="showTab('tab-menu', this)">1. Menú</button>
+  <button onclick="showTab('tab-cart', this)">2. Pedido (<span id="cart-count">0</span>)</button>
+  <button onclick="showTab('tab-kitchen', this)">3. Cocina / Tickets</button>
+  <button onclick="showTab('tab-inv', this)">4. Inventario</button>
+  <button onclick="showTab('tab-sales', this)">5. Ventas / Cierre</button>
 </nav>
 
-<main>
-  <!-- 1. MENÚ COMPLETO Y EDITABLE -->
-  <section id="tab-menu" class="section active">
-    <div class="card">
-      <div class="card-title">
-        <span>🍔 Carta y Combos</span>
-        <button class="btn btn-sm" onclick="openProductModal()">+ Producto / Combo</button>
-      </div>
-      <div class="cat-bar" id="catBar"></div>
-      <input type="text" id="searchMenu" placeholder="Buscar plato, combo, bebida..." oninput="renderMenu()" style="margin-bottom:10px;" />
-      <div id="menuList"></div>
+<!-- TAB 1: MENU -->
+<div id="tab-menu" class="tab active">
+  <div class="cat-bar" id="cat-bar"></div>
+  <div class="grid" id="menu-grid"></div>
+</div>
+
+<!-- TAB 2: CART -->
+<div id="tab-cart" class="tab">
+  <div class="box">
+    <h3 style="margin-top:0;color:var(--gold)">Detalle del Pedido</h3>
+    <div id="cart-items"></div>
+    <div class="row"><span>Subtotal Productos:</span><strong id="sub-total">$0</strong></div>
+    <label>Tipo de Pedido</label>
+    <select id="order-type" onchange="toggleDomi()">
+      <option value="Local">En el Local / Para llevar</option>
+      <option value="Domicilio">Domicilio</option>
+    </select>
+    <div id="domi-fields" style="display:none;">
+      <label>Valor Domicilio ($)</label>
+      <input type="number" id="domi-fee" value="3000" oninput="renderCart()">
+      <label>Dirección / Barrio</label>
+      <input type="text" id="cust-addr" placeholder="Ej: Calle 45 # 12-30">
     </div>
-  </section>
-
-  <!-- 2. MESAS -->
-  <section id="tab-mesas" class="section">
-    <div class="card">
-      <div class="card-title">
-        <span>🍽️ Control de Mesas</span>
-        <button class="btn btn-sm" onclick="addMesa()">+ Añadir Mesa</button>
-      </div>
-      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">Toca una mesa para ver su cuenta, enviar comanda a cocina o cobrar.</p>
-      <div class="mesas-grid" id="mesasGrid"></div>
-    </div>
-    <div id="mesaDetalleCard" class="card" style="display:none;"></div>
-  </section>
-
-  <!-- 3. PEDIDO EN CURSO -->
-  <section id="tab-pedido" class="section">
-    <div class="card">
-      <div class="card-title">
-        <span>🧾 Armar Pedido</span>
-        <button class="btn btn-sm btn-outline" onclick="clearCart()">Vaciar</button>
-      </div>
-
-      <div class="form-group">
-        <label>Tipo de Pedido</label>
-        <select id="tipoPedido" onchange="toggleDestinoFields()">
-          <option value="mesa">En el Negocio (Mesa)</option>
-          <option value="domicilio">Domicilio</option>
-        </select>
-      </div>
-
-      <div class="form-group" id="selectMesaGroup">
-        <label>Mesa asignada</label>
-        <select id="mesaSelect"></select>
-      </div>
-
-      <div id="domicilioFields" style="display:none;">
-        <div class="form-group">
-          <label>Cliente / Dirección / Teléfono</label>
-          <input type="text" id="clienteDomicilio" placeholder="Ej. Carlos - Cra 15 #20-10" />
-        </div>
-        <div class="form-group">
-          <label>Valor Domicilio ($)</label>
-          <input type="number" id="valorFlete" value="0" oninput="renderCart()" />
-        </div>
-      </div>
-
-      <div id="cartItems" style="margin: 10px 0;"></div>
-
-      <div class="form-group">
-        <label>Nota general para cocina (opcional)</label>
-        <input type="text" id="notaGeneral" placeholder="Ej. Sin cebolla, salsas aparte, bien asado..." oninput="renderTicketPreview()" />
-      </div>
-
-      <div class="form-group">
-        <label>Método de Pago</label>
-        <select id="metodoPago" onchange="renderTicketPreview()">
-          <option value="Efectivo">Efectivo</option>
-          <option value="Nequi / Transf">Nequi / Transferencia</option>
-        </select>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; margin:12px 0; color:var(--gold);">
-        <span>TOTAL PEDIDO:</span>
-        <span id="cartTotal">$0</span>
-      </div>
-
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
-        <button class="btn btn-blue" onclick="enviarACocinaSinCobrar()">👨‍🍳 Mandar a Cocina</button>
-        <button class="btn btn-outline" id="btnGuardarMesa" onclick="guardarEnMesa()">Guardar en Mesa</button>
-      </div>
-      <button class="btn btn-green" style="width:100%;" onclick="registrarVentaDirecta()">✅ Cobrar y Registrar Venta</button>
-    </div>
-  </section>
-
-  <!-- 4. TICKET Y COCINA EN VIVO -->
-  <section id="tab-ticket" class="section">
-    <div class="card">
-      <div class="card-title">
-        <span>🖨️ Ticket / Comanda Actual</span>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-sm btn-green" onclick="compartirTicketWhatsApp()">📲 WhatsApp</button>
-          <button class="btn btn-sm" onclick="window.print()">🖨️ Imprimir</button>
-        </div>
-      </div>
-      <div id="printArea" class="ticket-paper"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>👨‍🍳 Comandas Activas en Cocina</span>
-        <span style="font-size:0.74rem; color:var(--muted);">Sincronizado en vivo</span>
-      </div>
-      <div id="cocinaLiveList"></div>
-    </div>
-  </section>
-
-  <!-- 5. RESUMEN DE VENTAS POR FECHA -->
-  <section id="tab-ventas" class="section">
-    <div class="card">
-      <div class="card-title">
-        <span>📊 Control de Ventas</span>
-        <input type="date" id="fechaFiltro" onchange="renderVentas()" style="width:auto; padding:6px 10px; font-size:0.82rem;" />
-      </div>
-
-      <div class="kpi-main">
-        <div style="font-size:0.76rem; color:var(--muted);" id="labelFechaResumen">TOTAL VENDIDO</div>
-        <div class="big" id="totalVendidoDia">$0</div>
-        <div style="font-size:0.82rem; color:var(--muted);" id="desglosePagoDia">Efectivo: $0 • Nequi/Transf: $0</div>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi-box">
-          <div style="font-size:0.74rem; color:var(--muted);">🍽️ DENTRO DEL NEGOCIO</div>
-          <div class="val" id="totalNegocioDia">$0</div>
-          <div style="font-size:0.74rem; color:var(--muted);" id="countNegocioDia">0 pedidos</div>
-        </div>
-        <div class="kpi-box">
-          <div style="font-size:0.74rem; color:var(--muted);">🛵 DOMICILIOS</div>
-          <div class="val" id="totalDomiDia">$0</div>
-          <div style="font-size:0.74rem; color:var(--muted);" id="countDomiDia">0 envíos ($0 fletes)</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>📜 Detalle de Ventas del Día</span></div>
-      <div id="historialVentasList"></div>
-    </div>
-  </section>
-
-  <!-- 6. INVENTARIO -->
-  <section id="tab-inventario" class="section">
-    <div class="card">
-      <div class="card-title"><span>📦 Inventario / Stock</span></div>
-      <p style="font-size:0.76rem; color:var(--muted); margin-bottom:10px;">Si el nombre coincide con un producto del menú, se descuenta automáticamente al cobrar.</p>
-      <div style="display:grid; grid-template-columns: 2fr 1fr auto; gap:6px; margin-bottom:12px;">
-        <input type="text" id="invNombre" placeholder="Producto (ej. Postobón 400ml)" />
-        <input type="number" id="invCant" placeholder="Cant." />
-        <button class="btn" onclick="addInventario()">+ Añadir</button>
-      </div>
-      <div id="inventarioList"></div>
-    </div>
-  </section>
-</main>
-
-<!-- MODAL EDITAR / AGREGAR PRODUCTO O COMBO -->
-<div class="modal-bg" id="productModal">
-  <div class="modal">
-    <div class="card-title">
-      <span id="modalProdTitle">Agregar Producto / Combo</span>
-      <button onclick="closeProductModal()" style="background:none;border:none;color:#fff;font-size:1.2rem;">✕</button>
-    </div>
-    <input type="hidden" id="editProdId" />
-    <div class="form-group">
-      <label>Categoría</label>
-      <select id="prodCat">
-        <option value="Combos">Combos</option>
-        <option value="Salchipapas">Salchipapas</option>
-        <option value="Perros">Perros</option>
-        <option value="Hamburguesas">Hamburguesas</option>
-        <option value="Salvajadas">Salvajadas</option>
-        <option value="Chuzos">Chuzos</option>
-        <option value="Mazorcas">Mazorcas</option>
-        <option value="Sándwich">Sándwich</option>
-        <option value="Adicionales">Adicionales</option>
-        <option value="Bebidas">Bebidas</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label>Nombre del Producto o Combo</label>
-      <input type="text" id="prodName" placeholder="Ej. Combo Perro Suizo + Postobón" />
-    </div>
-    <div class="form-group">
-      <label>Descripción / Ingredientes</label>
-      <input type="text" id="prodDesc" placeholder="Ej. Incluye gaseosa personal" />
-    </div>
-    <div class="form-group">
-      <label>Precio ($)</label>
-      <input type="number" id="prodPrice" placeholder="16000" />
-    </div>
-    <div style="display:flex; gap:8px; margin-top:12px;">
-      <button class="btn btn-red" id="btnDeleteProd" onclick="deleteProduct()" style="display:none;">Eliminar</button>
-      <button class="btn" style="flex:1;" onclick="saveProduct()">Guardar en Menú</button>
-    </div>
+    <label>Nombre del Cliente</label>
+    <input type="text" id="cust-name" placeholder="Nombre o Mesa">
+    <label>Método de Pago</label>
+    <select id="pay-method">
+      <option value="Efectivo">Efectivo</option>
+      <option value="Nequi">Nequi</option>
+      <option value="Transferencia">Transferencia</option>
+    </select>
+    <label>Notas / Sin verduras / Adicionales</label>
+    <textarea id="order-notes" rows="2" placeholder="Ej: Sin cebolla, salsa aparte..."></textarea>
+    <div class="row" style="font-size:18px;color:var(--gold)"><span>TOTAL A COBRAR:</span><strong id="grand-total">$0</strong></div>
+    <button class="btn btn-green" onclick="submitOrder()">✅ ENVIAR PEDIDO Y REGISTRAR VENTA</button>
   </div>
 </div>
 
-<!-- MODAL NOTA POR PLATO -->
-<div class="modal-bg" id="noteModal">
-  <div class="modal">
-    <div class="card-title">
-      <span>Nota para Cocina</span>
-      <button onclick="document.getElementById('noteModal').classList.remove('open')" style="background:none;border:none;color:#fff;font-size:1.2rem;">✕</button>
-    </div>
-    <input type="hidden" id="noteCartIdx" />
-    <div class="form-group">
-      <label id="noteItemLabel">Indicación especial para este plato:</label>
-      <input type="text" id="noteItemInput" placeholder="Ej. Sin cebolla, sin piña, extra salsa..." />
-    </div>
-    <button class="btn" style="width:100%;" onclick="saveItemNote()">Guardar Nota</button>
+<!-- TAB 3: KITCHEN / TICKETS -->
+<div id="tab-kitchen" class="tab">
+  <div id="orders-list"></div>
+</div>
+
+<!-- TAB 4: INVENTORY -->
+<div id="tab-inv" class="tab">
+  <div class="box">
+    <h3 style="margin-top:0;color:var(--gold)">Control de Inventario (Gaseosas y Bebidas)</h3>
+    <p style="font-size:12px;color:var(--muted)">Se descuenta automáticamente al registrar cada venta.</p>
+    <div id="inv-list"></div>
   </div>
 </div>
+
+<!-- TAB 5: SALES & CLOSING -->
+<div id="tab-sales" class="tab">
+  <div class="box">
+    <h3 style="margin-top:0;color:var(--gold)">Cierre de Caja / Resumen por Días</h3>
+    <label>Seleccionar Fecha</label>
+    <input type="date" id="filter-date" onchange="renderSales()">
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button class="btn btn-dark" onclick="setToday()">Hoy</button>
+      <button class="btn btn-dark" onclick="clearDateFilter()">Ver Todos los Días</button>
+    </div>
+    <div id="sales-summary" class="box" style="background:#141414;"></div>
+    <button class="btn btn-green" onclick="downloadCSV()">📥 DESCARGAR CIERRE (.CSV / EXCEL)</button>
+  </div>
+  <div id="sales-history"></div>
+</div>
+
+<div id="print-area"></div>
 
 <script>
-  const DB_URL = "https://donde-gio-pedidos-default-rtdb.firebaseio.com";
+const DEFAULT_MENU = [
+  // Salchipapas
+  { id: 'sp1', cat: 'Salchipapas', name: 'Salchipapa Sencilla', price: 10000 },
+  { id: 'sp2', cat: 'Salchipapas', name: 'Salchipapa Especial', price: 16000 },
+  { id: 'sp3', cat: 'Salchipapas', name: 'Salchipapa Gratinada', price: 18000 },
+  // Perros
+  { id: 'pe1', cat: 'Perros', name: 'Perro Sencillo', price: 6000 },
+  { id: 'pe2', cat: 'Perros', name: 'Perro Mozzarella', price: 8500 },
+  { id: 'pe3', cat: 'Perros', name: 'Perro Suizo', price: 12000 },
+  { id: 'pe4', cat: 'Perros', name: 'Perro Ranchero', price: 13000 },
+  // Hamburguesas
+  { id: 'ha1', cat: 'Hamburguesas', name: 'Hamburguesa Sencilla', price: 11000 },
+  { id: 'ha2', cat: 'Hamburguesas', name: 'Hamburguesa Doble Carne', price: 17000 },
+  { id: 'ha3', cat: 'Hamburguesas', name: 'Hamburguesa Especial Gio', price: 16000 },
+  // Salvajadas
+  { id: 'sa1', cat: 'Salvajadas', name: 'Salvajada Personal', price: 18000 },
+  { id: 'sa2', cat: 'Salvajadas', name: 'Salvajada 2 Personas', price: 32000 },
+  { id: 'sa3', cat: 'Salvajadas', name: 'Salvajada Familiar', price: 48000 },
+  // Chuzos y Mazorcas
+  { id: 'ch1', cat: 'Chuzos y Mazorcas', name: 'Chuzo de Pollo', price: 14000 },
+  { id: 'ch2', cat: 'Chuzos y Mazorcas', name: 'Chuzo Mixto', price: 16000 },
+  { id: 'ma1', cat: 'Chuzos y Mazorcas', name: 'Mazorca Desgranada', price: 15000 },
+  // Combos
+  { id: 'co1', cat: 'Combos', name: 'Combo Antojo (Perro + Papas + Gaseosa)', price: 11000, invKey: 'Postobón Personal' },
+  { id: 'co2', cat: 'Combos', name: 'Combo Perro Suizo + Postobón Personal', price: 15000, invKey: 'Postobón Personal' },
+  { id: 'co3', cat: 'Combos', name: '4 Perros Sencillos + Postobón Litro', price: 24000, invKey: 'Postobón 1 Litro' },
+  { id: 'co4', cat: 'Combos', name: '4 Perros Mozzarella + Postobón Litro', price: 32000, invKey: 'Postobón 1 Litro' },
+  { id: 'co5', cat: 'Combos', name: 'Salvajada 2 Personas + Postobón Litro', price: 35000, invKey: 'Postobón 1 Litro' },
+  { id: 'co6', cat: 'Combos', name: 'Combo Mixto (Hamb + Suizo + Papas + Gaseosas)', price: 38000, invKey: 'Postobón Personal' },
+  // Bebidas
+  { id: 'be1', cat: 'Bebidas', name: 'Postobón Personal', price: 3000, invKey: 'Postobón Personal' },
+  { id: 'be2', cat: 'Bebidas', name: 'Postobón 1 Litro', price: 6000, invKey: 'Postobón 1 Litro' },
+  { id: 'be3', cat: 'Bebidas', name: 'Postobón 1.5 Litros', price: 7500, invKey: 'Postobón 1.5 Litros' },
+  { id: 'be4', cat: 'Bebidas', name: 'Coca-Cola Personal', price: 3500, invKey: 'Coca-Cola Personal' },
+  { id: 'be5', cat: 'Bebidas', name: 'Coca-Cola 1.5 Litros', price: 8500, invKey: 'Coca-Cola 1.5 Litros' },
+  { id: 'be6', cat: 'Bebidas', name: 'Agua Botella', price: 2500, invKey: 'Agua Botella' },
+  { id: 'be7', cat: 'Bebidas', name: 'Jugo Hit Personal', price: 3500, invKey: 'Jugo Hit Personal' }
+];
 
-  let appData = { menu: [], mesas: {}, ventas: {}, cocina: {}, inventario: {} };
-  let cart = [];
-  let activeCategory = "Todos";
-  let selectedMesaId = "mesa_1";
-  let activeTicketData = null;
+const DEFAULT_INV = {
+  'Postobón Personal': 30,
+  'Postobón 1 Litro': 15,
+  'Postobón 1.5 Litros': 12,
+  'Coca-Cola Personal': 24,
+  'Coca-Cola 1.5 Litros': 10,
+  'Agua Botella': 20,
+  'Jugo Hit Personal': 20
+};
 
-  function getTodayStr() {
-    const now = new Date();
-    const offset = now.getTimezoneOffset() * 60000;
-    return new Date(now - offset).toISOString().split("T")[0];
+let menu = JSON.parse(localStorage.getItem('dg_menu')) || DEFAULT_MENU;
+if (!menu.length) { menu = DEFAULT_MENU; localStorage.setItem('dg_menu', JSON.stringify(menu)); }
+
+let inventory = Object.assign({}, DEFAULT_INV, JSON.parse(localStorage.getItem('dg_inv') || '{}'));
+localStorage.setItem('dg_inv', JSON.stringify(inventory));
+
+let orders = JSON.parse(localStorage.getItem('dg_orders') || '[]');
+let cart = [];
+let activeCat = 'Todos';
+
+function fmt(n) { return '$' + Number(n || 0).toLocaleString('es-CO'); }
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'tab-kitchen') renderOrders();
+  if (id === 'tab-inv') renderInventory();
+  if (id === 'tab-sales') renderSales();
+}
+
+function renderCategories() {
+  const cats = ['Todos', ...new Set(menu.map(m => m.cat))];
+  document.getElementById('cat-bar').innerHTML = cats.map(c =>
+    `<button class="cat-btn ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+  ).join('');
+}
+
+function setCat(c) { activeCat = c; renderCategories(); renderMenu(); }
+
+function renderMenu() {
+  const items = activeCat === 'Todos' ? menu : menu.filter(m => m.cat === activeCat);
+  document.getElementById('menu-grid').innerHTML = items.map(m => `
+    <div class="item-card">
+      <div>
+        <h3>${m.name}</h3>
+        <div class="price">${fmt(m.price)}</div>
+      </div>
+      <button class="btn" onclick="addToCart('${m.id}')">+ Agregar</button>
+    </div>
+  `).join('');
+}
+
+function addToCart(id) {
+  const item = menu.find(m => m.id === id);
+  const existing = cart.find(c => c.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ ...item, qty: 1 });
+  renderCart();
+}
+
+function changeQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  renderCart();
+}
+
+function toggleDomi() {
+  const isDomi = document.getElementById('order-type').value === 'Domicilio';
+  document.getElementById('domi-fields').style.display = isDomi ? 'block' : 'none';
+  renderCart();
+}
+
+function renderCart() {
+  document.getElementById('cart-count').innerText = cart.reduce((s, i) => s + i.qty, 0);
+  const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const isDomi = document.getElementById('order-type').value === 'Domicilio';
+  const domi = isDomi ? Number(document.getElementById('domi-fee').value || 0) : 0;
+  document.getElementById('sub-total').innerText = fmt(sub);
+  document.getElementById('grand-total').innerText = fmt(sub + domi);
+
+  if (!cart.length) {
+    document.getElementById('cart-items').innerHTML = '<p style="color:#888">No hay productos agregados.</p>';
+    return;
   }
+  document.getElementById('cart-items').innerHTML = cart.map((c, idx) => `
+    <div class="row">
+      <div><strong>${c.qty}x</strong> ${c.name}<br><small style="color:var(--gold)">${fmt(c.price * c.qty)}</small></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-dark" style="width:32px;padding:6px;" onclick="changeQty(${idx}, -1)">-</button>
+        <button class="btn btn-dark" style="width:32px;padding:6px;" onclick="changeQty(${idx}, 1)">+</button>
+      </div>
+    </div>
+  `).join('');
+}
 
-  function formatMoney(n) {
-    return "$" + (Number(n) || 0).toLocaleString("es-CO");
-  }
+function submitOrder() {
+  if (!cart.length) return alert('Agrega al menos un producto al pedido.');
+  const now = new Date();
+  const dateStr = now.toISOString().split('T')[0];
+  const timeStr = now.toTimeString().slice(0, 5);
+  const type = document.getElementById('order-type').value;
+  const domi = type === 'Domicilio' ? Number(document.getElementById('domi-fee').value || 0) : 0;
+  const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
 
-  const DEFAULT_MENU = [
-    { id: "c1", cat: "Combos", name: "Combo Perro Suizo + Gaseosa Personal Postobón", desc: "1 Perro Suizo + Gaseosa Personal", price: 16000 },
-    { id: "c2", cat: "Combos", name: "Combo Mixto Oferta", desc: "Hamburguesa Pollo/Cerdo + Papas + Perro Suizo + 2 Gaseosas", price: 38000 },
-    { id: "c3", cat: "Combos", name: "Combo Salchipapa Especial 2P + 1L Postobón", desc: "Salchipapa Especial para 2 personas + 1 Litro Gratis", price: 35000 },
-    { id: "c4", cat: "Combos", name: "Combo 4 Perros Mozzarella + Econo Litro", desc: "4 Perros Mozzarella + Econo Litro Postobón", price: 32000 },
-    { id: "c5", cat: "Combos", name: "Combo 1 Salvajada 2P + Econo Litro", desc: "1 Salvajada para 2 personas + Econo Litro Postobón", price: 35000 },
-    { id: "sp1", cat: "Salchipapas", name: "Salchipapa Sencilla", desc: "Papa francesa, salchicha, queso costeño y salsas", price: 12000 },
-    { id: "sp2", cat: "Salchipapas", name: "Salchipapa Especial", desc: "Papa francesa, salchicha, pollo/cerdo, tocineta, mozzarella y salsas", price: 20000 },
-    { id: "sp3", cat: "Salchipapas", name: "Salchipapa Suiza", desc: "Papa francesa, salchicha suiza, queso mozzarella, ripio y salsas", price: 18000 },
-    { id: "p1", cat: "Perros", name: "Perro Sencillo", desc: "Salchicha tradicional, queso, ripio y salsas", price: 8000 },
-    { id: "p2", cat: "Perros", name: "Perro Mozzarella", desc: "Salchicha, abundante queso mozzarella gratinado y salsas", price: 10000 },
-    { id: "p3", cat: "Perros", name: "Perro Suizo", desc: "Salchicha suiza, queso mozzarella, tocineta, ripio y salsas", price: 14000 },
-    { id: "h1", cat: "Hamburguesas", name: "Hamburguesa Sencilla", desc: "Carne artesanal, queso, vegetales frescos y salsas", price: 13000 },
-    { id: "h2", cat: "Hamburguesas", name: "Hamburguesa Especial", desc: "Carne artesanal, tocineta, queso cheddar/mozzarella y papas", price: 18000 },
-    { id: "h3", cat: "Hamburguesas", name: "Hamburguesa Doble Carne", desc: "Doble carne artesanal, doble queso, tocineta y papas", price: 23000 },
-    { id: "sv1", cat: "Salvajadas", name: "Salvajada Personal", desc: "Papas, carnes mixtas, salchicha, queso fundido y salsas", price: 22000 },
-    { id: "sv2", cat: "Salvajadas", name: "Salvajada 2 Personas", desc: "Porción doble de papas, carnes mixtas, tocineta, maíz y queso", price: 33000 },
-    { id: "ch1", cat: "Chuzos", name: "Chuzo de Pollo / Cerdo", desc: "Acompañado de papa francesa o bollo, ensalada y salsas", price: 16000 },
-    { id: "ch2", cat: "Chuzos", name: "Chuzo Desgranado", desc: "Carne picada, maíz tierno, queso costeño/mozzarella, ripio y salsas", price: 18000 },
-    { id: "mz1", cat: "Mazorcas", name: "Mazorca Desgranada Mixta", desc: "Maíz dulce, pollo, cerdo, queso fundido, ripio y salsas", price: 17000 },
-    { id: "sd1", cat: "Sándwich", name: "Sándwich Cubano Especial", desc: "Pan artesanal, jamón, queso, pollo/cerdo y salsas de la casa", price: 15000 },
-    { id: "ad1", cat: "Adicionales", name: "Adición Queso Mozzarella", desc: "Porción extra", price: 4000 },
-    { id: "ad2", cat: "Adicionales", name: "Adición Tocineta", desc: "Porción extra", price: 4000 },
-    { id: "ad3", cat: "Adicionales", name: "Porción de Papas Francesas", desc: "Porción adicional", price: 6000 },
-    { id: "b1", cat: "Bebidas", name: "Postobón 400ml", desc: "Personal", price: 3500 },
-    { id: "b2", cat: "Bebidas", name: "Coca Cola 400ml", desc: "Personal", price: 4000 },
-    { id: "b3", cat: "Bebidas", name: "Gaseosa 1.5 Litros / Econo Litro", desc: "Familiar", price: 8000 },
-    { id: "b4", cat: "Bebidas", name: "Agua Botella", desc: "Personal", price: 2500 }
-  ];
-
-  const DEFAULT_MESAS = {
-    mesa_1: { numero: 1, nombre: "Mesa 1", items: [] },
-    mesa_2: { numero: 2, nombre: "Mesa 2", items: [] },
-    mesa_3: { numero: 3, nombre: "Mesa 3", items: [] }
+  const order = {
+    id: Date.now(),
+    num: orders.length + 1,
+    date: dateStr,
+    time: timeStr,
+    type,
+    domi,
+    sub,
+    total: sub + domi,
+    customer: document.getElementById('cust-name').value || 'Cliente Mostrador',
+    address: document.getElementById('cust-addr').value || '',
+    payMethod: document.getElementById('pay-method').value,
+    notes: document.getElementById('order-notes').value || '',
+    items: JSON.parse(JSON.stringify(cart))
   };
 
-  async function syncFromCloud() {
-    try {
-      const res = await fetch(`${DB_URL}/.json`);
-      const data = await res.json();
-      document.getElementById("syncDot").style.background = "#28a745";
-
-      if (!data || !data.menu) {
-        await fetch(`${DB_URL}/menu.json`, { method: "PUT", body: JSON.stringify(DEFAULT_MENU) });
-        appData.menu = DEFAULT_MENU;
-      } else {
-        appData.menu = Array.isArray(data.menu) ? data.menu.filter(Boolean) : Object.values(data.menu);
-      }
-
-      if (!data || !data.mesas) {
-        await fetch(`${DB_URL}/mesas.json`, { method: "PUT", body: JSON.stringify(DEFAULT_MESAS) });
-        appData.mesas = DEFAULT_MESAS;
-      } else {
-        appData.mesas = data.mesas;
-      }
-
-      appData.ventas = (data && data.ventas) ? data.ventas : {};
-      appData.cocina = (data && data.cocina) ? data.cocina : {};
-      appData.inventario = (data && data.inventario) ? data.inventario : {};
-
-      renderAll();
-    } catch (e) {
-      document.getElementById("syncDot").style.background = "#d93829";
+  // Descontar inventario
+  cart.forEach(item => {
+    if (item.invKey && inventory[item.invKey] !== undefined) {
+      inventory[item.invKey] = Math.max(0, inventory[item.invKey] - item.qty);
     }
-  }
-
-  function renderAll() {
-    renderMenu();
-    renderMesas();
-    renderCocinaLive();
-    renderVentas();
-    renderInventario();
-    renderTicketPreview();
-  }
-
-  function switchTab(tab) {
-    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-    document.querySelectorAll("main .section").forEach(s => s.classList.toggle("active", s.id === "tab-" + tab));
-    if (tab === "ventas") renderVentas();
-    if (tab === "ticket") renderTicketPreview();
-  }
-
-  // --- 1. MENÚ ---
-  function renderMenu() {
-    const cats = ["Todos", "Combos", "Salchipapas", "Perros", "Hamburguesas", "Salvajadas", "Chuzos", "Mazorcas", "Sándwich", "Adicionales", "Bebidas"];
-    document.getElementById("catBar").innerHTML = cats.map(c =>
-      `<button class="cat-pill ${activeCategory === c ? 'active' : ''}" onclick="activeCategory='${c}';renderMenu()">${c}</button>`
-    ).join("");
-
-    const q = document.getElementById("searchMenu").value.toLowerCase();
-    const filtered = appData.menu.filter(p =>
-      (activeCategory === "Todos" || p.cat === activeCategory) &&
-      (p.name.toLowerCase().includes(q) || (p.desc || "").toLowerCase().includes(q))
-    );
-
-    document.getElementById("menuList").innerHTML = filtered.map(p => `
-      <div class="menu-item">
-        <div class="menu-info">
-          <h4>${p.name}</h4>
-          ${p.desc ? `<small>${p.desc}</small>` : ""}
-          <span>${formatMoney(p.price)}</span>
-        </div>
-        <div class="menu-actions">
-          <button class="qty-btn" title="Editar" onclick="openProductModal('${p.id}')">✏️</button>
-          <button class="qty-btn add" onclick="addToCart('${p.id}')">+</button>
-        </div>
-      </div>
-    `).join("") || `<p style="color:var(--muted);text-align:center;padding:12px;">No hay productos en esta categoría.</p>`;
-  }
-
-  function openProductModal(id = null) {
-    const modal = document.getElementById("productModal");
-    if (id) {
-      const p = appData.menu.find(x => x.id === id);
-      document.getElementById("modalProdTitle").textContent = "Editar Producto / Precio";
-      document.getElementById("editProdId").value = p.id;
-      document.getElementById("prodCat").value = p.cat;
-      document.getElementById("prodName").value = p.name;
-      document.getElementById("prodDesc").value = p.desc || "";
-      document.getElementById("prodPrice").value = p.price;
-      document.getElementById("btnDeleteProd").style.display = "block";
-    } else {
-      document.getElementById("modalProdTitle").textContent = "Nuevo Producto o Combo";
-      document.getElementById("editProdId").value = "";
-      document.getElementById("prodCat").value = "Combos";
-      document.getElementById("prodName").value = "";
-      document.getElementById("prodDesc").value = "";
-      document.getElementById("prodPrice").value = "";
-      document.getElementById("btnDeleteProd").style.display = "none";
-    }
-    modal.classList.add("open");
-  }
-
-  function closeProductModal() { document.getElementById("productModal").classList.remove("open"); }
-
-  async function saveProduct() {
-    const id = document.getElementById("editProdId").value;
-    const cat = document.getElementById("prodCat").value;
-    const name = document.getElementById("prodName").value.trim();
-    const desc = document.getElementById("prodDesc").value.trim();
-    const price = Number(document.getElementById("prodPrice").value);
-    if (!name || !price) return alert("Ingresa nombre y precio.");
-
-    if (id) {
-      const idx = appData.menu.findIndex(x => x.id === id);
-      if (idx > -1) appData.menu[idx] = { id, cat, name, desc, price };
-    } else {
-      appData.menu.unshift({ id: "prod_" + Date.now(), cat, name, desc, price });
-    }
-    await fetch(`${DB_URL}/menu.json`, { method: "PUT", body: JSON.stringify(appData.menu) });
-    closeProductModal();
-    renderMenu();
-  }
-
-  async function deleteProduct() {
-    const id = document.getElementById("editProdId").value;
-    if (!confirm("¿Eliminar este producto del menú?")) return;
-    appData.menu = appData.menu.filter(x => x.id !== id);
-    await fetch(`${DB_URL}/menu.json`, { method: "PUT", body: JSON.stringify(appData.menu) });
-    closeProductModal();
-    renderMenu();
-  }
-
-  // --- 2. MESAS ---
-  function renderMesas() {
-    const keys = Object.keys(appData.mesas).sort((a, b) => appData.mesas[a].numero - appData.mesas[b].numero);
-    const grid = document.getElementById("mesasGrid");
-    const select = document.getElementById("mesaSelect");
-
-    select.innerHTML = keys.map(k => `<option value="${k}">${appData.mesas[k].nombre}</option>`).join("");
-    if (appData.mesas[selectedMesaId]) select.value = selectedMesaId;
-
-    grid.innerHTML = keys.map(k => {
-      const m = appData.mesas[k];
-      const items = m.items || [];
-      const total = items.reduce((s, i) => s + i.price * i.qty, 0);
-      const ocupada = items.length > 0;
-      return `
-        <div class="mesa-box ${ocupada ? 'ocupada' : ''} ${selectedMesaId === k ? 'seleccionada' : ''}" onclick="selectMesa('${k}')">
-          <h4>${m.nombre}</h4>
-          <div class="estado" style="color:${ocupada ? '#ff7b6e' : '#5cd678'}">${ocupada ? 'Ocupada' : 'Libre'}</div>
-          <div class="total-mesa">${ocupada ? formatMoney(total) : '$0'}</div>
-        </div>
-      `;
-    }).join("");
-
-    renderMesaDetalle();
-  }
-
-  function selectMesa(k) {
-    selectedMesaId = k;
-    document.getElementById("mesaSelect").value = k;
-    renderMesas();
-  }
-
-  function renderMesaDetalle() {
-    const card = document.getElementById("mesaDetalleCard");
-    const m = appData.mesas[selectedMesaId];
-    if (!m) { card.style.display = "none"; return; }
-    const items = m.items || [];
-    const total = items.reduce((s, i) => s + i.price * i.qty, 0);
-
-    card.style.display = "block";
-    card.innerHTML = `
-      <div class="card-title">
-        <span>Cuenta ${m.nombre}</span>
-        <span>${formatMoney(total)}</span>
-      </div>
-      ${items.length === 0 ? `<p style="color:var(--muted);font-size:0.84rem;">Esta mesa está libre. Agrega productos en el Menú y toca "Guardar en Mesa".</p>` : `
-        ${items.map((it, idx) => `
-          <div class="menu-item">
-            <div>
-              <strong>${it.qty}x</strong> ${it.name}
-              ${it.note ? `<small style="color:var(--gold);display:block;">Nota: ${it.note}</small>` : ""}
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <span>${formatMoney(it.price * it.qty)}</span>
-              <button class="qty-btn" onclick="removeItemFromMesa('${selectedMesaId}', ${idx})">✕</button>
-            </div>
-          </div>
-        `).join("")}
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
-          <button class="btn btn-blue" onclick="verTicketMesa('${selectedMesaId}')">🖨️ Ver Ticket Mesa</button>
-          <button class="btn btn-outline" onclick="enviarMesaACocina('${selectedMesaId}')">👨‍🍳 Mandar a Cocina</button>
-        </div>
-        <div style="margin-top:10px;">
-          <label style="font-size:0.78rem;color:var(--muted);">Método de pago al cerrar mesa:</label>
-          <select id="pagoMesaSelect" style="margin:6px 0 8px;">
-            <option value="Efectivo">Efectivo</option>
-            <option value="Nequi / Transf">Nequi / Transferencia</option>
-          </select>
-          <button class="btn btn-green" style="width:100%;" onclick="cobrarMesa('${selectedMesaId}')">✅ Cobrar y Liberar ${m.nombre}</button>
-        </div>
-      `}
-    `;
-  }
-
-  async function addMesa() {
-    const nums = Object.values(appData.mesas).map(m => m.numero || 0);
-    const nextNum = (nums.length ? Math.max(...nums) : 0) + 1;
-    const key = "mesa_" + nextNum;
-    await fetch(`${DB_URL}/mesas/${key}.json`, {
-      method: "PUT",
-      body: JSON.stringify({ numero: nextNum, nombre: "Mesa " + nextNum, items: [] })
-    });
-    syncFromCloud();
-  }
-
-  async function removeItemFromMesa(mesaKey, idx) {
-    const items = appData.mesas[mesaKey].items || [];
-    items.splice(idx, 1);
-    await fetch(`${DB_URL}/mesas/${mesaKey}/items.json`, { method: "PUT", body: JSON.stringify(items) });
-    syncFromCloud();
-  }
-
-  // --- 3. CARRITO Y PEDIDO ---
-  function addToCart(prodId) {
-    const p = appData.menu.find(x => x.id === prodId);
-    if (!p) return;
-    const existing = cart.find(x => x.id === prodId && !x.note);
-    if (existing) existing.qty++;
-    else cart.push({ id: p.id, name: p.name, price: p.price, qty: 1, note: "" });
-    activeTicketData = null;
-    renderCart();
-  }
-
-  function changeCartQty(idx, delta) {
-    cart[idx].qty += delta;
-    if (cart[idx].qty <= 0) cart.splice(idx, 1);
-    activeTicketData = null;
-    renderCart();
-  }
-
-  function clearCart() {
-    cart = [];
-    document.getElementById("notaGeneral").value = "";
-    activeTicketData = null;
-    renderCart();
-  }
-
-  function openNoteModal(idx) {
-    document.getElementById("noteCartIdx").value = idx;
-    document.getElementById("noteItemLabel").textContent = "Nota para: " + cart[idx].name;
-    document.getElementById("noteItemInput").value = cart[idx].note || "";
-    document.getElementById("noteModal").classList.add("open");
-  }
-
-  function saveItemNote() {
-    const idx = Number(document.getElementById("noteCartIdx").value);
-    cart[idx].note = document.getElementById("noteItemInput").value.trim();
-    document.getElementById("noteModal").classList.remove("open");
-    renderCart();
-  }
-
-  function toggleDestinoFields() {
-    const tipo = document.getElementById("tipoPedido").value;
-    document.getElementById("selectMesaGroup").style.display = tipo === "mesa" ? "block" : "none";
-    document.getElementById("domicilioFields").style.display = tipo === "domicilio" ? "block" : "none";
-    document.getElementById("btnGuardarMesa").style.display = tipo === "mesa" ? "block" : "none";
-    renderCart();
-  }
-
-  function renderCart() {
-    const count = cart.reduce((s, i) => s + i.qty, 0);
-    document.getElementById("comandaCount").textContent = count;
-
-    const container = document.getElementById("cartItems");
-    if (cart.length === 0) {
-      container.innerHTML = `<p style="color:var(--muted);text-align:center;padding:12px;">Aún no has agregado productos del menú.</p>`;
-    } else {
-      container.innerHTML = cart.map((item, idx) => `
-        <div class="menu-item">
-          <div class="menu-info">
-            <h4>${item.name}</h4>
-            ${item.note ? `<small style="color:var(--gold);">📝 ${item.note}</small>` : ""}
-            <span>${formatMoney(item.price * item.qty)}</span>
-          </div>
-          <div class="menu-actions">
-            <button class="qty-btn" title="Nota cocina" onclick="openNoteModal(${idx})">📝</button>
-            <button class="qty-btn" onclick="changeCartQty(${idx}, -1)">-</button>
-            <strong>${item.qty}</strong>
-            <button class="qty-btn add" onclick="changeCartQty(${idx}, 1)">+</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-    const flete = document.getElementById("tipoPedido").value === "domicilio" ? Number(document.getElementById("valorFlete").value || 0) : 0;
-    document.getElementById("cartTotal").textContent = formatMoney(subtotal + flete);
-    renderTicketPreview();
-  }
-
-  function buildCurrentOrderObj(estadoLabel = "POR COBRAR") {
-    const tipo = document.getElementById("tipoPedido").value;
-    const metodo = document.getElementById("metodoPago").value;
-    const flete = tipo === "domicilio" ? Number(document.getElementById("valorFlete").value || 0) : 0;
-    const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-    const mesaKey = document.getElementById("mesaSelect").value;
-    const mesaNombre = (appData.mesas[mesaKey] && appData.mesas[mesaKey].nombre) || "Mesa";
-    const destino = tipo === "mesa"
-      ? mesaNombre
-      : (document.getElementById("clienteDomicilio").value.trim() || "Domicilio");
-
-    return {
-      fecha: getTodayStr(),
-      hora: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }),
-      tipo,
-      destino,
-      metodo,
-      flete,
-      total: subtotal + flete,
-      nota: document.getElementById("notaGeneral").value.trim(),
-      estado: estadoLabel,
-      items: [...cart]
-    };
-  }
-
-  async function enviarACocinaSinCobrar() {
-    if (cart.length === 0) return alert("Agrega productos primero.");
-    const orden = buildCurrentOrderObj("EN PREPARACIÓN");
-    await fetch(`${DB_URL}/cocina.json`, { method: "POST", body: JSON.stringify(orden) });
-    activeTicketData = orden;
-    await syncFromCloud();
-    switchTab("ticket");
-  }
-
-  async function enviarMesaACocina(mesaKey) {
-    const m = appData.mesas[mesaKey];
-    if (!m || !m.items || m.items.length === 0) return;
-    const total = m.items.reduce((s, i) => s + i.price * i.qty, 0);
-    const orden = {
-      fecha: getTodayStr(),
-      hora: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }),
-      tipo: "mesa",
-      destino: m.nombre,
-      metodo: "Cuenta abierta",
-      flete: 0,
-      total,
-      nota: "",
-      estado: "EN PREPARACIÓN",
-      items: m.items
-    };
-    await fetch(`${DB_URL}/cocina.json`, { method: "POST", body: JSON.stringify(orden) });
-    activeTicketData = orden;
-    await syncFromCloud();
-    switchTab("ticket");
-  }
-
-  function verTicketMesa(mesaKey) {
-    const m = appData.mesas[mesaKey];
-    const items = m.items || [];
-    const total = items.reduce((s, i) => s + i.price * i.qty, 0);
-    activeTicketData = {
-      fecha: getTodayStr(),
-      hora: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }),
-      tipo: "mesa",
-      destino: m.nombre,
-      metodo: "Por pagar",
-      flete: 0,
-      total,
-      nota: "",
-      estado: "CUENTA MESA",
-      items
-    };
-    switchTab("ticket");
-  }
-
-  async function guardarEnMesa() {
-    if (cart.length === 0) return alert("Agrega productos primero.");
-    const mesaKey = document.getElementById("mesaSelect").value;
-    const mesa = appData.mesas[mesaKey];
-    const currentItems = mesa.items || [];
-
-    cart.forEach(c => {
-      const found = currentItems.find(x => x.name === c.name && (x.note || "") === (c.note || ""));
-      if (found) found.qty += c.qty;
-      else currentItems.push({ ...c });
-    });
-
-    await fetch(`${DB_URL}/mesas/${mesaKey}/items.json`, { method: "PUT", body: JSON.stringify(currentItems) });
-    clearCart();
-    await syncFromCloud();
-    switchTab("mesas");
-    selectMesa(mesaKey);
-  }
-
-  async function cobrarMesa(mesaKey) {
-    const mesa = appData.mesas[mesaKey];
-    const items = mesa.items || [];
-    if (items.length === 0) return;
-    const metodo = document.getElementById("pagoMesaSelect").value;
-    const total = items.reduce((s, i) => s + i.price * i.qty, 0);
-
-    const venta = {
-      fecha: getTodayStr(),
-      hora: new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" }),
-      tipo: "mesa",
-      destino: mesa.nombre,
-      metodo,
-      flete: 0,
-      total,
-      nota: "",
-      estado: "PAGADO",
-      items
-    };
-
-    await registrarVentaEnNube(venta);
-    await fetch(`${DB_URL}/mesas/${mesaKey}/items.json`, { method: "PUT", body: JSON.stringify([]) });
-    activeTicketData = venta;
-    await syncFromCloud();
-    switchTab("ticket");
-  }
-
-  async function registrarVentaDirecta() {
-    if (cart.length === 0) return alert("Agrega productos primero.");
-    const venta = buildCurrentOrderObj("PAGADO");
-    await registrarVentaEnNube(venta);
-    activeTicketData = venta;
-    clearCart();
-    document.getElementById("clienteDomicilio").value = "";
-    document.getElementById("valorFlete").value = "0";
-    await syncFromCloud();
-    switchTab("ticket");
-  }
-
-  async function registrarVentaEnNube(venta) {
-    await fetch(`${DB_URL}/ventas.json`, { method: "POST", body: JSON.stringify(venta) });
-
-    const invKeys = Object.keys(appData.inventario);
-    for (const item of venta.items) {
-      const matchKey = invKeys.find(k => appData.inventario[k].name.toLowerCase() === item.name.toLowerCase());
-      if (matchKey) {
-        const nuevaCant = Math.max(0, Number(appData.inventario[matchKey].qty) - item.qty);
-        await fetch(`${DB_URL}/inventario/${matchKey}/qty.json`, { method: "PUT", body: JSON.stringify(nuevaCant) });
-      }
-    }
-  }
-
-  // --- 4. TICKET Y COCINA EN VIVO ---
-  function renderTicketPreview() {
-    const v = activeTicketData || buildCurrentOrderObj("VISTA PREVIA");
-    const area = document.getElementById("printArea");
-
-    if (!v.items || v.items.length === 0) {
-      area.innerHTML = `<div class="ticket-center"><strong>DONDE GIO • COMIDAS RÁPIDAS</strong><br><small>Agrega productos en el Menú para generar el ticket o selecciona una comanda abajo.</small></div>`;
-      return;
-    }
-
-    const itemsHtml = v.items.map(i => `
-      <div class="ticket-row">
-        <span><strong>${i.qty}x</strong> ${i.name}</span>
-        <span>${formatMoney(i.price * i.qty)}</span>
-      </div>
-      ${i.note ? `<div class="ticket-note">* ${i.note}</div>` : ""}
-    `).join("");
-
-    area.innerHTML = `
-      <div class="ticket-center">
-        <strong style="font-size:1rem;">DONDE GIO</strong><br>
-        <span>COMIDAS RÁPIDAS</span><br>
-        <small>${v.fecha} • ${v.hora}</small><br>
-        <strong>[${v.estado}]</strong>
-      </div>
-      <hr class="ticket-hr" />
-      <div><strong>DESTINO:</strong> ${v.destino}</div>
-      <div><strong>PAGO:</strong> ${v.metodo}</div>
-      ${v.nota ? `<div><strong>NOTA:</strong> ${v.nota}</div>` : ""}
-      <hr class="ticket-hr" />
-      ${itemsHtml}
-      ${v.flete > 0 ? `<div class="ticket-row"><span>Domicilio</span><span>${formatMoney(v.flete)}</span></div>` : ""}
-      <hr class="ticket-hr" />
-      <div class="ticket-row" style="font-size:1rem;font-weight:bold;">
-        <span>TOTAL:</span>
-        <span>${formatMoney(v.total)}</span>
-      </div>
-      <div class="ticket-center" style="margin-top:8px;font-size:0.75rem;">¡Gracias por su compra!</div>
-    `;
-  }
-
-  function compartirTicketWhatsApp() {
-    const v = activeTicketData || buildCurrentOrderObj("COMANDA");
-    if (!v.items || v.items.length === 0) return alert("No hay productos en el ticket.");
-    const text = `*DONDE GIO • ${v.estado}*
-` +
-      `Fecha: ${v.fecha} ${v.hora}
-` +
-      `Destino: *${v.destino}*
-` +
-      `Pago: ${v.metodo}
-` +
-      (v.nota ? `Nota: _${v.nota}_
-` : "") +
-      `
-` +
-      v.items.map(i => `• ${i.qty}x ${i.name} (${formatMoney(i.price * i.qty)})${i.note ? ` [${i.note}]` : ""}`).join("
-") +
-      (v.flete > 0 ? `
-• Domicilio: ${formatMoney(v.flete)}` : "") +
-      `
-
-*TOTAL: ${formatMoney(v.total)}*`;
-    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
-  }
-
-  function renderCocinaLive() {
-    const entries = Object.entries(appData.cocina || {}).reverse();
-    const container = document.getElementById("cocinaLiveList");
-    if (entries.length === 0) {
-      container.innerHTML = `<p style="color:var(--muted);text-align:center;padding:10px;">No hay comandas pendientes en cocina.</p>`;
-      return;
-    }
-    container.innerHTML = entries.map(([key, c]) => `
-      <div class="kitchen-card ${c.tipo === 'domicilio' ? 'domi' : ''}">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <strong>${c.destino} • ${c.hora}</strong>
-          <span class="badge badge-ok">${c.estado || 'EN COCINA'}</span>
-        </div>
-        <div style="font-size:0.84rem;margin-bottom:8px;">
-          ${(c.items || []).map(i => `<div>• <strong>${i.qty}x</strong> ${i.name} ${i.note ? `<em style="color:var(--gold);">(${i.note})</em>` : ""}</div>`).join("")}
-          ${c.nota ? `<div style="color:var(--gold);margin-top:4px;">📝 ${c.nota}</div>` : ""}
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-sm btn-outline" onclick="verComandaCocina('${key}')">Ver Ticket</button>
-          <button class="btn btn-sm btn-green" onclick="despacharCocina('${key}')">✓ Listo / Despachado</button>
-        </div>
-      </div>
-    `).join("");
-  }
-
-  function verComandaCocina(key) {
-    activeTicketData = appData.cocina[key];
-    renderTicketPreview();
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  async function despacharCocina(key) {
-    await fetch(`${DB_URL}/cocina/${key}.json`, { method: "DELETE" });
-    syncFromCloud();
-  }
-
-  // --- 5. VENTAS POR FECHA ---
-  function renderVentas() {
-    const inputFecha = document.getElementById("fechaFiltro");
-    if (!inputFecha.value) inputFecha.value = getTodayStr();
-    const fechaSel = inputFecha.value;
-
-    const todas = Object.entries(appData.ventas || {}).map(([id, v]) => ({ id, ...v }));
-    const delDia = todas.filter(v => v.fecha === fechaSel).reverse();
-
-    let total = 0, efectivo = 0, nequi = 0, negocio = 0, countNegocio = 0, domi = 0, countDomi = 0, fletes = 0;
-
-    delDia.forEach(v => {
-      const val = Number(v.total) || 0;
-      total += val;
-      if (v.metodo === "Efectivo") efectivo += val;
-      else nequi += val;
-
-      if (v.tipo === "domicilio") {
-        domi += val;
-        countDomi++;
-        fletes += Number(v.flete) || 0;
-      } else {
-        negocio += val;
-        countNegocio++;
-      }
-    });
-
-    document.getElementById("labelFechaResumen").textContent = `TOTAL VENDIDO (${fechaSel} • ${delDia.length} PEDIDOS)`;
-    document.getElementById("totalVendidoDia").textContent = formatMoney(total);
-    document.getElementById("desglosePagoDia").textContent = `Efectivo: ${formatMoney(efectivo)} • Nequi/Transf: ${formatMoney(nequi)}`;
-    document.getElementById("totalNegocioDia").textContent = formatMoney(negocio);
-    document.getElementById("countNegocioDia").textContent = `${countNegocio} pedidos en negocio`;
-    document.getElementById("totalDomiDia").textContent = formatMoney(domi);
-    document.getElementById("countDomiDia").textContent = `${countDomi} envíos (${formatMoney(fletes)} fletes)`;
-
-    document.getElementById("historialVentasList").innerHTML = delDia.map(v => `
-      <div class="menu-item">
-        <div class="menu-info">
-          <h4>${v.hora} • ${v.destino} <small style="display:inline;color:var(--gold);">(${v.metodo})</small></h4>
-          <small>${(v.items || []).map(i => `${i.qty}x ${i.name}`).join(", ")}</small>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-weight:700;color:var(--gold);">${formatMoney(v.total)}</div>
-          <button class="btn btn-sm btn-outline" style="margin-top:4px;padding:3px 8px;font-size:0.7rem;" onclick="reimprimirVenta('${v.id}')">Ticket</button>
-        </div>
-      </div>
-    `).join("") || `<p style="color:var(--muted);text-align:center;padding:12px;">No hay ventas registradas en esta fecha.</p>`;
-  }
-
-  function reimprimirVenta(id) {
-    activeTicketData = appData.ventas[id];
-    switchTab("ticket");
-  }
-
-  // --- 6. INVENTARIO ---
-  async function addInventario() {
-    const name = document.getElementById("invNombre").value.trim();
-    const qty = Number(document.getElementById("invCant").value);
-    if (!name || isNaN(qty)) return;
-    await fetch(`${DB_URL}/inventario.json`, { method: "POST", body: JSON.stringify({ name, qty }) });
-    document.getElementById("invNombre").value = "";
-    document.getElementById("invCant").value = "";
-    syncFromCloud();
-  }
-
-  async function updateInvQty(key, delta) {
-    const nueva = Math.max(0, Number(appData.inventario[key].qty) + delta);
-    await fetch(`${DB_URL}/inventario/${key}/qty.json`, { method: "PUT", body: JSON.stringify(nueva) });
-    syncFromCloud();
-  }
-
-  async function deleteInv(key) {
-    await fetch(`${DB_URL}/inventario/${key}.json`, { method: "DELETE" });
-    syncFromCloud();
-  }
-
-  function renderInventario() {
-    const entries = Object.entries(appData.inventario || {});
-    document.getElementById("inventarioList").innerHTML = entries.map(([k, item]) => {
-      const low = Number(item.qty) <= 5;
-      return `
-        <div class="menu-item">
-          <div>
-            <strong>${item.name}</strong>
-            <span class="badge ${low ? 'badge-low' : 'badge-ok'}">${low ? '¡Quedan pocos!' : 'Disponible'}</span>
-          </div>
-          <div class="menu-actions">
-            <button class="qty-btn" onclick="updateInvQty('${k}', -1)">-</button>
-            <strong style="min-width:24px;text-align:center;color:${low ? '#ff7b6e' : '#fff'}">${item.qty}</strong>
-            <button class="qty-btn" onclick="updateInvQty('${k}', 1)">+</button>
-            <button class="qty-btn" onclick="deleteInv('${k}')">✕</button>
-          </div>
-        </div>
-      `;
-    }).join("") || `<p style="color:var(--muted);text-align:center;">Sin productos en inventario.</p>`;
-  }
-
-  document.getElementById("fechaFiltro").value = getTodayStr();
+  });
+  localStorage.setItem('dg_inv', JSON.stringify(inventory));
+
+  orders.unshift(order);
+  localStorage.setItem('dg_orders', JSON.stringify(orders));
+
+  cart = [];
+  document.getElementById('cust-name').value = '';
+  document.getElementById('cust-addr').value = '';
+  document.getElementById('order-notes').value = '';
   renderCart();
-  syncFromCloud();
-  setInterval(syncFromCloud, 5000);
+  alert('¡Pedido #' + order.num + ' registrado con éxito!');
+}
+
+function renderOrders() {
+  const el = document.getElementById('orders-list');
+  if (!orders.length) { el.innerHTML = '<p style="color:#888">Aún no hay pedidos registrados.</p>'; return; }
+  el.innerHTML = orders.map(o => `
+    <div class="box">
+      <div class="row" style="border:none;padding-top:0;">
+        <strong>Pedido #${o.num} • ${o.time} (${o.date})</strong>
+        <span class="badge ${o.type === 'Domicilio' ? 'badge-domi' : 'badge-local'}">${o.type}</span>
+      </div>
+      <div style="font-size:13px;color:#ccc;margin-bottom:8px;">
+        Cliente: <strong>${o.customer}</strong> | Pago: <strong>${o.payMethod}</strong>
+        ${o.address ? '<br>Dir: ' + o.address : ''}
+        ${o.notes ? '<br><span style="color:var(--gold)">Nota: ' + o.notes + '</span>' : ''}
+      </div>
+      ${o.items.map(i => `<div style="font-size:13px;">• ${i.qty}x ${i.name} (${fmt(i.price * i.qty)})</div>`).join('')}
+      <div class="row" style="margin-top:8px;">
+        <strong>Total: ${fmt(o.total)}</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" style="width:auto;padding:6px 12px;" onclick="printTicket(${o.id})">🖨️ Ticket</button>
+          <button class="btn btn-red" style="width:auto;padding:6px 10px;" onclick="deleteOrder(${o.id})">🗑️</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function deleteOrder(id) {
+  if (!confirm('¿Eliminar este pedido del registro?')) return;
+  orders = orders.filter(o => o.id !== id);
+  localStorage.setItem('dg_orders', JSON.stringify(orders));
+  renderOrders();
+  renderSales();
+}
+
+function printTicket(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  document.getElementById('print-area').innerHTML = `
+    <div style="text-align:center;font-weight:bold;">DONDE GIO<br>¡Qué Sabor!<br>Tel: 301 8117177</div>
+    <hr>
+    <div>Pedido #${o.num} - ${o.date} ${o.time}</div>
+    <div>Tipo: ${o.type} | Pago: ${o.payMethod}</div>
+    <div>Cliente: ${o.customer}</div>
+    ${o.address ? '<div>Dir: ' + o.address + '</div>' : ''}
+    <hr>
+    ${o.items.map(i => `<div>${i.qty}x ${i.name} - ${fmt(i.price * i.qty)}</div>`).join('')}
+    ${o.notes ? '<hr><div>NOTA: ' + o.notes + '</div>' : ''}
+    <hr>
+    ${o.domi ? '<div>Domicilio: ' + fmt(o.domi) + '</div>' : ''}
+    <div style="font-weight:bold;font-size:14px;">TOTAL: ${fmt(o.total)}</div>
+    <div style="text-align:center;margin-top:8px;">¡Gracias por su compra!</div>
+  `;
+  window.print();
+}
+
+function renderInventory() {
+  document.getElementById('inv-list').innerHTML = Object.keys(inventory).map(k => `
+    <div class="row">
+      <div><strong>${k}</strong><br><small style="color:${inventory[k] <= 5 ? 'var(--red)' : 'var(--gold)'}">Stock: ${inventory[k]} und</small></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-dark" style="width:36px;padding:6px;" onclick="updInv('${k}', -1)">-1</button>
+        <button class="btn btn-green" style="width:42px;padding:6px;" onclick="updInv('${k}', 1)">+1</button>
+        <button class="btn" style="width:48px;padding:6px;" onclick="updInv('${k}', 12)">+12</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updInv(k, delta) {
+  inventory[k] = Math.max(0, (inventory[k] || 0) + delta);
+  localStorage.setItem('dg_inv', JSON.stringify(inventory));
+  renderInventory();
+}
+
+function setToday() {
+  document.getElementById('filter-date').value = new Date().toISOString().split('T')[0];
+  renderSales();
+}
+
+function clearDateFilter() {
+  document.getElementById('filter-date').value = '';
+  renderSales();
+}
+
+function getFilteredOrders() {
+  const fDate = document.getElementById('filter-date').value;
+  return fDate ? orders.filter(o => o.date === fDate) : orders;
+}
+
+function renderSales() {
+  const list = getFilteredOrders();
+  const totalSales = list.reduce((s, o) => s + o.total, 0);
+  const totalLocal = list.filter(o => o.type === 'Local').reduce((s, o) => s + o.total, 0);
+  const totalDomi = list.filter(o => o.type === 'Domicilio').reduce((s, o) => s + o.sub, 0);
+  const totalDomiFees = list.reduce((s, o) => s + o.domi, 0);
+  const efectivo = list.filter(o => o.payMethod === 'Efectivo').reduce((s, o) => s + o.total, 0);
+  const nequi = list.filter(o => o.payMethod !== 'Efectivo').reduce((s, o) => s + o.total, 0);
+
+  document.getElementById('sales-summary').innerHTML = `
+    <div class="row"><span>Pedidos Totales:</span><strong>${list.length}</strong></div>
+    <div class="row"><span>Ventas en Local:</span><strong>${fmt(totalLocal)}</strong></div>
+    <div class="row"><span>Ventas Domicilios (Comida):</span><strong>${fmt(totalDomi)}</strong></div>
+    <div class="row"><span>Total Envíos / Domicilios:</span><strong>${fmt(totalDomiFees)}</strong></div>
+    <div class="row"><span>Efectivo en Caja:</span><strong>${fmt(efectivo)}</strong></div>
+    <div class="row"><span>Nequi / Transferencias:</span><strong>${fmt(nequi)}</strong></div>
+    <div class="row" style="font-size:17px;color:var(--gold);border:none;"><span>INGRESO TOTAL:</span><strong>${fmt(totalSales)}</strong></div>
+  `;
+
+  document.getElementById('sales-history').innerHTML = list.map(o => `
+    <div class="box" style="padding:10px;">
+      <div class="row" style="border:none;padding:0;">
+        <span>#${o.num} • ${o.date} ${o.time} • ${o.type} (${o.payMethod})</span>
+        <strong style="color:var(--gold)">${fmt(o.total)}</strong>
+      </div>
+    </div>
+  `).join('');
+}
+
+function downloadCSV() {
+  const list = getFilteredOrders();
+  if (!list.length) return alert('No hay ventas en el filtro seleccionado para descargar.');
+  let csv = 'Pedido,Fecha,Hora,Tipo,Cliente,MetodoPago,Subtotal,Domicilio,Total,Productos\n';
+  list.forEach(o => {
+    const prods = o.items.map(i => `${i.qty}x ${i.name}`).join(' | ');
+    csv += `${o.num},${o.date},${o.time},${o.type},"${o.customer}",${o.payMethod},${o.sub},${o.domi},${o.total},"${prods}"\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Cierre_Donde_Gio_' + (document.getElementById('filter-date').value || 'Completo') + '.csv';
+  a.click();
+}
+
+renderCategories();
+renderMenu();
+renderCart();
+setToday();
 </script>
 </body>
 </html>
