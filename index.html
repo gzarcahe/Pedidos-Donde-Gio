@@ -238,7 +238,7 @@
         <h3>➕ Agregar Nuevo Plato o Combo a la Carta</h3>
         <select id="new-cat" class="input-field">
             <option value="Combos">Combos</option>
-            <option value="Salchipapas">Salchipapas</option>
+            <option value="Salchipapa">Salchipapa</option>
             <option value="Perros Calientes">Perros Calientes</option>
             <option value="Hamburguesas">Hamburguesas</option>
             <option value="Chuzos">Chuzos</option>
@@ -273,75 +273,106 @@
 <script>
     const DB_URL = "https://donde-gio-pedidos-default-rtdb.firebaseio.com";
 
-    // CARTA OFICIAL COMPLETA DONDE GIO
+    // CARTA OFICIAL 100% EXACTA SEGÚN LAS 2 IMÁGENES DE DONDE GIO
     const CARTA_OFICIAL = [
-        // COMBOS
-        { id: "cb1", cat: "Combos", name: "Combo Mixto Especial", desc: "Hamburguesa + Perro Suizo + Papas + 2 Gaseosas", price: 38000, cost: 19000 },
-        { id: "cb2", cat: "Combos", name: "Especial Pa' Dos", desc: "Salchipapa especial para 2 personas + Gaseosa 1L", price: 35000, cost: 17500 },
-        { id: "cb3", cat: "Combos", name: "Combo Pareja Salchipapa", desc: "2 Salchipapas sencillas + 2 Gaseosas 400ml", price: 24000, cost: 12000 },
-        { id: "cb4", cat: "Combos", name: "Combo Hamburguesa Clásica", desc: "Hamburguesa artesanal + Porción de papas + Gaseosa 400ml", price: 18000, cost: 9000 },
-        { id: "cb5", cat: "Combos", name: "Combo Perro Especial", desc: "Perro especial + Porción de papas + Gaseosa 400ml", price: 16000, cost: 8000 },
+        // COMBOS / PROMOCIONES
+        { id: "cb1", cat: "Combos", name: "Combo Perro Suizo + Gaseosa Personal Postobón", desc: "1 Perro Suizo + Gaseosa Personal", price: 16000, cost: 8000 },
+        { id: "cb2", cat: "Combos", name: "Combo Mixto Oferta", desc: "Hamburguesa Pollo/Cerdo + Papas + Perro Suizo + 2 Gaseosas", price: 38000, cost: 19000 },
+        { id: "cb3", cat: "Combos", name: "Combo Salchipapa Especial 2P + 1L Postobón", desc: "Salchipapa Especial para 2 personas + 1 Litro Gratis", price: 35000, cost: 17500 },
+        { id: "cb4", cat: "Combos", name: "Combo 4 Perros Mozzarella + Econo Litro", desc: "4 Perros Mozzarella + Econo Litro Postobón", price: 32000, cost: 16000 },
+        { id: "cb5", cat: "Combos", name: "Combo 1 Salvajada 2P + Econo Litro", desc: "1 Salvajada para 2 personas + Econo Litro Postobón", price: 35000, cost: 17500 },
 
-        // SALCHIPAPAS
-        { id: "sp1", cat: "Salchipapas", name: "Salchipapa Sencilla", desc: "Papa francesa, salchicha, ripio de papa, queso costeño y salsas", price: 10000, cost: 4800 },
-        { id: "sp2", cat: "Salchipapas", name: "Salchipapa Especial", desc: "Papa francesa, salchicha, pollo desmechado, tocineta, queso gratinado y salsas", price: 16000, cost: 8000 },
-        { id: "sp3", cat: "Salchipapas", name: "Salchipapa Suiza", desc: "Papa francesa, salchicha Suiza Fricar, queso gratinado, tocineta y salsas", price: 18000, cost: 9000 },
-        { id: "sp4", cat: "Salchipapas", name: "Salchipapa Donde Gio", desc: "Papa, pollo, carne, chorizo, butifarra, maicitos, tocineta y doble queso", price: 22000, cost: 11000 },
+        // SALCHIPAPA
+        { id: "sp1", cat: "Salchipapa", name: "Salchipapa Sencilla", desc: "Papa a la francesa, salchicha, ripio y salsas", price: 14000, cost: 6500 },
+        { id: "sp2", cat: "Salchipapa", name: "Salchi Mozzarella", desc: "Papa, salchicha y queso mozzarella", price: 18000, cost: 8500 },
+        { id: "sp3", cat: "Salchipapa", name: "Salchi Maíz", desc: "Papa, salchicha y maíz tierno", price: 17000, cost: 8000 },
+        { id: "sp4", cat: "Salchipapa", name: "Salchi Chorizo", desc: "Papa, salchicha y chorizo", price: 18000, cost: 8500 },
+        { id: "sp5", cat: "Salchipapa", name: "Salchi Butifarra", desc: "Papa, salchicha y butifarra", price: 18000, cost: 8500 },
+        { id: "sp6", cat: "Salchipapa", name: "Salchi Pollo", desc: "Papa, salchicha y pollo", price: 22000, cost: 10500 },
+        { id: "sp7", cat: "Salchipapa", name: "Salchi Cerdo", desc: "Papa, salchicha y cerdo", price: 22000, cost: 10500 },
+        { id: "sp8", cat: "Salchipapa", name: "Salchi Suiza", desc: "Papa y salchicha suiza", price: 22000, cost: 10500 },
+        { id: "sp9", cat: "Salchipapa", name: "Salchi Ranchera", desc: "Papa, salchicha y salchicha ranchera", price: 22000, cost: 10500 },
+        { id: "sp10", cat: "Salchipapa", name: "Salchi Mixta", desc: "Papa, salchicha y combinación de carnes", price: 25000, cost: 12000 },
+        { id: "sp11", cat: "Salchipapa", name: "Salchipapa Media Especial", desc: "Pollo, cerdo, chorizo, butifarra y mozzarella", price: 28000, cost: 13500 },
+        { id: "sp12", cat: "Salchipapa", name: "Especial Para Dos Personas", desc: "Pollo, cerdo, chorizo, butifarra y mozzarella", price: 35000, cost: 17000 },
 
         // PERROS CALIENTES
-        { id: "pr1", cat: "Perros Calientes", name: "Perro Sencillo", desc: "Salchicha americana, ripio, queso costeño, cebolla y salsas", price: 8000, cost: 3800 },
-        { id: "pr2", cat: "Perros Calientes", name: "Perro Especial", desc: "Salchicha americana, pollo desmechado, tocineta, queso gratinado y salsas", price: 13000, cost: 6500 },
-        { id: "pr3", cat: "Perros Calientes", name: "Perro Suizo", desc: "Salchicha Suiza Fricar, queso mozzarella gratinado, tocineta, ripio y salsas", price: 15000, cost: 7500 },
-        { id: "pr4", cat: "Perros Calientes", name: "Choriperro", desc: "Chorizo de ternera, queso costeño, ripio, cebolla y salsas de la casa", price: 12000, cost: 6000 },
+        { id: "pr1", cat: "Perros Calientes", name: "Perro Sencillo", desc: "Salchicha, ripio, queso costeño y salsas", price: 7000, cost: 3200 },
+        { id: "pr2", cat: "Perros Calientes", name: "Perro Mozzarella", desc: "Salchicha y queso mozzarella gratinado", price: 8000, cost: 3800 },
+        { id: "pr3", cat: "Perros Calientes", name: "Perro Plancha", desc: "Salchicha a la plancha, queso y salsas", price: 8000, cost: 3800 },
+        { id: "pr4", cat: "Perros Calientes", name: "Perro Gemelo Mozzarella", desc: "Doble salchicha y queso mozzarella", price: 13000, cost: 6200 },
+        { id: "pr5", cat: "Perros Calientes", name: "Perro Hawaiano", desc: "Salchicha, piña calada, jamón y queso mozzarella", price: 13000, cost: 6200 },
+        { id: "pr6", cat: "Perros Calientes", name: "Perro Medio Suizo", desc: "Media salchicha suiza, queso mozzarella y salsas", price: 13000, cost: 6200 },
+        { id: "pr7", cat: "Perros Calientes", name: "Chori Perro", desc: "Chorizo, queso, ripio y salsas", price: 14000, cost: 6800 },
+        { id: "pr8", cat: "Perros Calientes", name: "Butiperro", desc: "Butifarra, queso, ripio y salsas", price: 14000, cost: 6800 },
+        { id: "pr9", cat: "Perros Calientes", name: "Perro Ranchero", desc: "Salchicha ranchera, queso mozzarella y salsas", price: 16000, cost: 7800 },
+        { id: "pr10", cat: "Perros Calientes", name: "Perro Suizo", desc: "Salchicha suiza entera, queso mozzarella, ripio y salsas", price: 16000, cost: 7800 },
+        { id: "pr11", cat: "Perros Calientes", name: "Perro Pollo", desc: "Salchicha, pollo desmechado, queso y salsas", price: 16000, cost: 7800 },
+        { id: "pr12", cat: "Perros Calientes", name: "Perro Cerdo", desc: "Salchicha, cerdo desmechado, queso y salsas", price: 16000, cost: 7800 },
+        { id: "pr13", cat: "Perros Calientes", name: "Perro Especial", desc: "Full carnes, queso mozzarella, tocineta y salsas", price: 28000, cost: 13500 },
 
-        // HAMBURGUESAS
-        { id: "hb1", cat: "Hamburguesas", name: "Hamburguesa Sencilla", desc: "Carne artesanal 150g, queso, jamón, tomate, lechuga, cebolla y salsas", price: 12000, cost: 6000 },
-        { id: "hb2", cat: "Hamburguesas", name: "Hamburguesa Especial", desc: "Carne artesanal, pollo desmechado, tocineta, queso gratinado + papas", price: 17000, cost: 8500 },
-        { id: "hb3", cat: "Hamburguesas", name: "Hamburguesa Doble Carne", desc: "Doble carne artesanal, doble queso, tocineta, jamón y papas", price: 21000, cost: 10500 },
-        { id: "hb4", cat: "Hamburguesas", name: "Hamburguesa Donde Gio", desc: "Carne artesanal, chorizo, tocineta, pollo, maicitos, queso fundido + papas", price: 23000, cost: 11500 },
+        // HAMBURGUESAS (Todas vienen con papa a la francesa)
+        { id: "hb1", cat: "Hamburguesas", name: "Hamburguesa Pollo", desc: "Viene con papa a la francesa", price: 22000, cost: 10500 },
+        { id: "hb2", cat: "Hamburguesas", name: "Hamburguesa Carne", desc: "Viene con papa a la francesa", price: 25000, cost: 12000 },
+        { id: "hb3", cat: "Hamburguesas", name: "Hamburguesa Cerdo", desc: "Viene con papa a la francesa", price: 22000, cost: 10500 },
+        { id: "hb4", cat: "Hamburguesas", name: "Hamburguesa Especial", desc: "Pollo, cerdo, suiza, mozzarella y tocineta + papa a la francesa", price: 30000, cost: 14500 },
 
-        // CHUZOS
-        { id: "cz1", cat: "Chuzos", name: "Chuzo de Pollo", desc: "Pechuga asada al carbón, bollo limpio, ensalada fresca y papas", price: 15000, cost: 7500 },
-        { id: "cz2", cat: "Chuzos", name: "Chuzo de Cerdo", desc: "Lomo de cerdo asado, bollo limpio, ensalada y papas", price: 15000, cost: 7500 },
-        { id: "cz3", cat: "Chuzos", name: "Chuzo Mixto", desc: "Pollo y cerdo asado, bollo limpio, ensalada y papas", price: 17000, cost: 8500 },
-        { id: "cz4", cat: "Chuzos", name: "Chuzo Desgranado", desc: "Pollo y cerdo picado, bollo, maicitos, queso gratinado, ripio y salsas", price: 20000, cost: 10000 },
+        // CHUZOS (En picada con bollos)
+        { id: "cz1", cat: "Chuzos", name: "Chuzo Pollo", desc: "En picada con bollos", price: 22000, cost: 10500 },
+        { id: "cz2", cat: "Chuzos", name: "Chuzo Cerdo", desc: "En picada con bollos", price: 22000, cost: 10500 },
+        { id: "cz3", cat: "Chuzos", name: "Chuzo Pollo Mazorca", desc: "En picada con bollos y mazorca", price: 25000, cost: 12000 },
+        { id: "cz4", cat: "Chuzos", name: "Chuzo Mixta", desc: "En picada con bollos", price: 25000, cost: 12000 },
+        { id: "cz5", cat: "Chuzos", name: "Chuzo Pollo Suiza", desc: "En picada con bollos y salchicha suiza", price: 25000, cost: 12000 },
+        { id: "cz6", cat: "Chuzos", name: "Chuzo Suiza", desc: "En picada con bollos", price: 22000, cost: 10500 },
+        { id: "cz7", cat: "Chuzos", name: "Chuzo Chorizo Butifarra", desc: "En picada con bollos", price: 22000, cost: 10500 },
+        { id: "cz8", cat: "Chuzos", name: "Chuzo Media Especial Gio", desc: "Pollo, cerdo, chorizo, butifarra y mazorca con bollos", price: 28000, cost: 13500 },
+        { id: "cz9", cat: "Chuzos", name: "Picada Especial", desc: "Pollo, cerdo, chorizo, butifarra y mozzarella con bollos", price: 35000, cost: 17000 },
 
-        // MAZORCAS
-        { id: "mz1", cat: "Mazorcas", name: "Mazorca Desgranada Sencilla", desc: "Maíz tierno dulce, queso costeño, ripio y salsas de la casa", price: 12000, cost: 5500 },
-        { id: "mz2", cat: "Mazorcas", name: "Mazorca Desgranada Pollo", desc: "Maíz tierno, pollo desmechado, queso gratinado, ripio y salsas", price: 15000, cost: 7500 },
-        { id: "mz3", cat: "Mazorcas", name: "Mazorca Mixta Especial", desc: "Maíz, pollo, carne, tocineta, chorizo, queso gratinado y ripio", price: 19000, cost: 9500 },
+        // MAZORCAS (Desgranada gratinada)
+        { id: "mz1", cat: "Mazorcas", name: "Mazorca Mozzarella", desc: "Desgranada gratinada", price: 18000, cost: 8500 },
+        { id: "mz2", cat: "Mazorcas", name: "Mazorca Pollo", desc: "Desgranada gratinada con pollo", price: 22000, cost: 10500 },
+        { id: "mz3", cat: "Mazorcas", name: "Mazorca Cerdo", desc: "Desgranada gratinada con cerdo", price: 22000, cost: 10500 },
+        { id: "mz4", cat: "Mazorcas", name: "Mazorca Pollo Suiza", desc: "Desgranada gratinada con pollo y suiza", price: 24000, cost: 11500 },
+        { id: "mz5", cat: "Mazorcas", name: "Mazorca Ranchera", desc: "Desgranada gratinada con salchicha ranchera", price: 22000, cost: 10500 },
+        { id: "mz6", cat: "Mazorcas", name: "Mazorca Mixta", desc: "Desgranada gratinada mixta", price: 26000, cost: 12500 },
+        { id: "mz7", cat: "Mazorcas", name: "Mazorca Media Especial Gio", desc: "Pollo, cerdo, chorizo, butifarra y mazorca", price: 28000, cost: 13500 },
 
         // SALVAJADAS
-        { id: "sv1", cat: "Salvajadas", name: "Salvajada Personal", desc: "Papa francesa, pollo, carne, chorizo, butifarra, maicitos y queso gratinado", price: 24000, cost: 12000 },
-        { id: "sv2", cat: "Salvajadas", name: "Salvajada Para 2 Personas", desc: "Doble porción de papa y todas las carnes, tocineta, maicitos y doble queso", price: 36000, cost: 18000 },
-        { id: "sv3", cat: "Salvajadas", name: "Mega Salvajada Familiar (4 Pers.)", desc: "Full papa, todas las carnes, chuzo, chorizo, maicitos y queso fundido", price: 52000, cost: 26000 },
+        { id: "sv1", cat: "Salvajadas", name: "Salvajada (3 Personas)", desc: "Para 3 personas", price: 45000, cost: 22000 },
+        { id: "sv2", cat: "Salvajadas", name: "Salvajada (4 Personas)", desc: "Para 4 personas", price: 65000, cost: 32000 },
+        { id: "sv3", cat: "Salvajadas", name: "Salvajada Familiar", desc: "Porción familiar grande", price: 75000, cost: 37000 },
 
         // SÁNDWICH
-        { id: "sw1", cat: "Sándwich", name: "Sándwich de Pollo", desc: "Pan artesanal, pollo desmechado, jamón, queso, verduras y salsas", price: 12000, cost: 6000 },
-        { id: "sw2", cat: "Sándwich", name: "Sándwich Mixto", desc: "Pollo, jamón, tocineta, doble queso, verduras y salsas + papas", price: 15000, cost: 7500 },
-        { id: "sw3", cat: "Sándwich", name: "Sándwich Cubano", desc: "Cerdo desmechado, jamón, queso, pepinillos, salsas + papas", price: 16000, cost: 8000 },
+        { id: "sw1", cat: "Sándwich", name: "Sándwich Pollo", desc: "Pan artesanal, pollo, queso y salsas", price: 19000, cost: 9000 },
+        { id: "sw2", cat: "Sándwich", name: "Sándwich Suizo", desc: "Salchicha suiza, queso y salsas", price: 18000, cost: 8500 },
+        { id: "sw3", cat: "Sándwich", name: "Sándwich Pollo Cerdo", desc: "Pollo, cerdo, queso y salsas", price: 22000, cost: 10500 },
+        { id: "sw4", cat: "Sándwich", name: "Sándwich Ranchera", desc: "Salchicha ranchera, queso y salsas", price: 18000, cost: 8500 },
+        { id: "sw5", cat: "Sándwich", name: "Sándwich Cubano", desc: "Jamón, cerdo, queso y salsas", price: 17000, cost: 8000 },
+        { id: "sw6", cat: "Sándwich", name: "Sándwich Pollo Ranchera", desc: "Pollo, salchicha ranchera, queso y salsas", price: 22000, cost: 10500 },
+        { id: "sw7", cat: "Sándwich", name: "Sándwich Pollo Tocineta", desc: "Pollo, tocineta, queso y salsas", price: 20000, cost: 9500 },
 
         // ADICIONALES
-        { id: "ad1", cat: "Adicionales", name: "Porción Papa Francesa", desc: "Papa crocante con sal", price: 5000, cost: 2200 },
-        { id: "ad2", cat: "Adicionales", name: "Adición Queso Gratinado", desc: "Queso mozzarella fundido", price: 4000, cost: 1800 },
-        { id: "ad3", cat: "Adicionales", name: "Adición Tocineta", desc: "Tocineta ahumada crocante", price: 4000, cost: 1900 },
-        { id: "ad4", cat: "Adicionales", name: "Adición Pollo o Carne", desc: "Porción extra de proteína", price: 5000, cost: 2500 },
-        { id: "ad5", cat: "Adicionales", name: "Adición Chorizo / Butifarra", desc: "Unidad picada", price: 4000, cost: 1800 },
+        { id: "ad1", cat: "Adicionales", name: "Porción de Papas", desc: "Adicional", price: 7000, cost: 3000 },
+        { id: "ad2", cat: "Adicionales", name: "Adición Pollo", desc: "Adicional", price: 8000, cost: 3800 },
+        { id: "ad3", cat: "Adicionales", name: "Adición Mozzarella", desc: "Adicional", price: 6000, cost: 2800 },
+        { id: "ad4", cat: "Adicionales", name: "Adición Mazorca", desc: "Adicional", price: 6000, cost: 2800 },
 
         // BEBIDAS
-        { id: "bb1", cat: "Bebidas", name: "Gaseosa 400ml", desc: "Coca-Cola, Postobón, Sprite, Premio", price: 3500, cost: 2100 },
-        { id: "bb2", cat: "Bebidas", name: "Gaseosa 1 Litro", desc: "Postobón / Coca-Cola", price: 6000, cost: 3800 },
-        { id: "bb3", cat: "Bebidas", name: "Gaseosa 1.5 Litros", desc: "Familiar", price: 7500, cost: 4800 },
-        { id: "bb4", cat: "Bebidas", name: "Jugo Natural en Agua", desc: "Mora, maracuyá, mango, lulo o corozo", price: 5000, cost: 1800 },
-        { id: "bb5", cat: "Bebidas", name: "Jugo Natural en Leche", desc: "Mora, maracuyá, mango, lulo o corozo", price: 6500, cost: 2500 },
-        { id: "bb6", cat: "Bebidas", name: "Agua Botella 600ml", desc: "Agua pura refrescante", price: 2500, cost: 1000 }
+        { id: "bb1", cat: "Bebidas", name: "Coca Cola 400ml", desc: "Personal", price: 4500, cost: 2500 },
+        { id: "bb2", cat: "Bebidas", name: "Agua", desc: "Botella", price: 3000, cost: 1200 },
+        { id: "bb3", cat: "Bebidas", name: "Agua con Gas 400ml", desc: "Personal", price: 4000, cost: 1800 },
+        { id: "bb4", cat: "Bebidas", name: "Postobón 400ml", desc: "Personal", price: 4000, cost: 2200 },
+        { id: "bb5", cat: "Bebidas", name: "Cola 400ml", desc: "Personal", price: 4000, cost: 2200 },
+        { id: "bb6", cat: "Bebidas", name: "Coca Cola Litro y Media 1.5L", desc: "1.5 Litros", price: 9000, cost: 5200 },
+        { id: "bb7", cat: "Bebidas", name: "Hit 400ml", desc: "Jugo Hit personal", price: 4500, cost: 2400 }
     ];
 
     const SIN_TAGS = ["Sin cebolla", "Sin salsa", "Sin ripio", "Sin queso", "Sin verduras"];
     const EXTRA_TAGS = [
-        { label: "+Queso ($4k)", price: 4000 },
-        { label: "+Tocineta ($4k)", price: 4000 },
-        { label: "+Papas ($5k)", price: 5000 }
+        { label: "+Mozzarella ($6k)", price: 6000 },
+        { label: "+Mazorca ($6k)", price: 6000 },
+        { label: "+Papas ($7k)", price: 7000 },
+        { label: "+Pollo ($8k)", price: 8000 }
     ];
 
     let menu = [];
